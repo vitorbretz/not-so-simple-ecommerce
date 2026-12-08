@@ -1,4 +1,4 @@
-FROM node:26-alpine3.24 as build
+FROM node:26-alpine3.24 AS build
 WORKDIR /nsse-frontend
 COPY package*.json ./
 RUN npm ci --silent --only=production
@@ -8,3 +8,6 @@ RUN npm run build
 FROM nginx:1.30.8-alpine
 COPY --from=build /nsse-frontend/dist /usr/share/nginx/html
 RUN rm /etc/nginx/conf.d/default.conf
+COPY nginx/nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
